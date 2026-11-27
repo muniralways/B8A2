@@ -1,36 +1,33 @@
-import { app } from "./app.js";
+import 'dotenv/config';
+import { app } from './app.js';
+import { pool } from './config/db.js';
+import { env } from './config/env.js';
+import { initDb } from './config/initDb.js';
 
-import "dotenv/config"
 
+const server = app.listen(env.PORT,   () => {
 
-let stop = false
+    initDb()
+ 
+    console.log(`EventHive API listening on port ${env.PORT}`);
+});
 
-const server = app.listen(process.env.PORT, () => {
-    console.log(`EnvetHive api is running on port ${process.env.PORT}`);
-
-})
-
+let stopping = false;
 
 function shutdown(): void {
-    if (stop) return
-    stop = true
-
+    if (stopping) return;
+    stopping = true;
 
     server.close(async (error) => {
         try {
+            await pool.end();
             if (error) throw error;
-        } catch (error) {
-            console.log(`Shutdown failed`, error);
-            process.exitCode = 1
-
+        } catch (shutdownError) {
+            console.error('Graceful shutdown failed:', shutdownError);
+            process.exitCode = 1;
         }
-
-    })
+    });
 }
 
 process.on('SIGINT', shutdown);
-process.on('SIGTERM', shutdown)
-
-
-
-
+process.on('SIGTERM', shutdown);
