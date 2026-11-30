@@ -49,3 +49,19 @@ export const updateEvent = async (
 
   return eventRepo.updateEvent(id, input, sold);
 };
+
+export const deleteEvent = async (id: number, userId: number) => {
+  const event = await eventRepo.findEventById(id);
+  if (!event) throw new AppError(404, 'Event not found');
+
+  if (event.organizer_id !== userId) {
+    throw new AppError(403, 'You can only delete your own events');
+  }
+
+  const hasBookings = await eventRepo.hasConfirmedBookings(id);
+  if (hasBookings) {
+    throw new AppError(400, 'Cannot delete an event with confirmed bookings');
+  }
+
+  await eventRepo.deleteEvent(id);
+};

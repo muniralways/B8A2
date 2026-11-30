@@ -90,6 +90,21 @@ export const createEvent = async (input: CreateEventInput, organizerId: number) 
   return event;
 };
 
+export const hasConfirmedBookings = async (eventId: number) => {
+  const { rows } = await pool.query(
+    `SELECT 1 FROM bookings
+     WHERE event_id = $1 AND status = 'confirmed'
+     LIMIT 1`,
+    [eventId]
+  );
+
+  return rows.length > 0;
+};
+
+export const deleteEvent = async (id: number) => {
+  await pool.query('DELETE FROM events WHERE id = $1', [id]);
+};
+
 export const updateEvent = async (
   id: number,
   input: UpdateEventInput,

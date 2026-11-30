@@ -70,3 +70,20 @@ export const updateEvent = async (req: Request, res: Response): Promise<void> =>
 
   apiRespond(res, 200, 'Event updated successfully', event);
 };
+
+export const deleteEvent = async (req: Request, res: Response): Promise<void> => {
+  const result = eventIdRequest.shape.params.safeParse(req.params);
+
+  if (!result.success) {
+    const errors = result.error.issues.map((issue) => ({
+      field: issue.path.join('.') || 'id',
+      message: issue.message,
+    }));
+
+    throw new AppError(400, 'Validation Error', errors);
+  }
+
+  await eventService.deleteEvent(result.data.id, currentUser(req).id);
+
+  apiRespond(res, 200, 'Event deleted successfully', null);
+};
