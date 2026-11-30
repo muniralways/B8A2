@@ -3,12 +3,27 @@ import { currentUser } from '../../middleware/auth.middleware.js';
 import { AppError } from '../../utils/app-error.js';
 import { apiRespond } from '../../utils/api-response.js';
 import * as eventService from './event.service.js';
-import { createEventRequest } from './event.validation.js';
+import { createEventRequest, eventIdRequest } from './event.validation.js';
 
 export const listEvents = async (req: Request, res: Response): Promise<void> => {
   const search = typeof req.query.search === 'string' ? req.query.search.trim() : '';
   const events = await eventService.listEvents(search || undefined);
   apiRespond(res, 200, 'Events retrieved successfully', events);
+};
+
+export const getEvent = async (req: Request, res: Response): Promise<void> => {
+  const result = eventIdRequest.shape.params.safeParse(req.params);
+
+  if (!result.success) {
+    const errors = result.error.issues.map((issue) => ({
+      field: issue.path.join('.') || 'id',
+      message: issue.message,
+    }));
+    throw new AppError(400, 'Validation Error', errors);
+  }
+
+  const event = await eventService.getEvent(result.data.id);
+  apiRespond(res, 200, 'Event retrieved successfully', event);
 };
 
 export const createEvent = async (req: Request, res: Response): Promise<void> => {

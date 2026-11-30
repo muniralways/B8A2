@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { positiveInteger } from "../../utils/validations.js";
+import { idParams, positiveInteger } from "../../utils/validations.js";
 
 const createEventBody = z.object({
   title: z.string().trim().min(1, "Must not be empty"),
@@ -13,6 +13,10 @@ const createEventBody = z.object({
 
 export const createEventRequest = z.object({
   body: createEventBody,
+});
+
+export const eventIdRequest = z.object({
+  params: idParams,
 });
 
 export type CreateEventInput = z.output<typeof createEventBody>;
