@@ -20,6 +20,25 @@ export interface BookingEvent {
   price: string;
 }
 
+export interface BookingListRow extends BookingRecord {
+  event_title: string;
+  event_date: Date;
+  event_location: string;
+}
+
+export const findBookingsByAttendee = async (attendeeId: number) => {
+  const { rows } = await pool.query<BookingListRow>(
+    `SELECT b.*, e.title AS event_title, e.date AS event_date, e.location AS event_location
+     FROM bookings b
+     JOIN events e ON e.id = b.event_id
+     WHERE b.attendee_id = $1
+     ORDER BY b.created_at DESC, b.id DESC`,
+    [attendeeId]
+  );
+
+  return rows;
+};
+
 export const findEventForBooking = async (
   eventId: number,
 ): Promise<BookingEvent | undefined> => {

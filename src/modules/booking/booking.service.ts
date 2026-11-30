@@ -2,6 +2,24 @@ import { AppError } from '../../utils/app-error.js';
 import * as bookings from './booking.repository.js';
 import type { CreateBookingInput } from './booking.validation.js';
 
+export const listBookings = async (userId: number) => {
+  const rows = await bookings.findBookingsByAttendee(userId);
+
+  return rows.map((row) => ({
+    id: row.id,
+    event: {
+      id: row.event_id,
+      title: row.event_title,
+      date: row.event_date,
+      location: row.event_location,
+    },
+    tickets_booked: row.tickets_booked,
+    total_price: row.total_price,
+    status: row.status,
+    created_at: row.created_at,
+  }));
+};
+
 export const createBooking = async (
   input: CreateBookingInput,
   attendeeId: number,

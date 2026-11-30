@@ -5,6 +5,12 @@ import { apiRespond } from "../../utils/api-response.js";
 import * as bookingService from "./booking.service.js";
 import { createBookingRequest } from "./booking.validation.js";
 
+export const listBookings = async (req: Request, res: Response): Promise<void> => {
+  const data = await bookingService.listBookings(currentUser(req).id);
+
+  apiRespond(res, 200, 'Bookings retrieved successfully', data);
+};
+
 export const createBooking = async (req: Request, res: Response): Promise<void> => {
   const result = createBookingRequest.shape.body.safeParse(req.body);
 
