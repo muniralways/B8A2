@@ -5,6 +5,12 @@ import { apiRespond } from '../../utils/api-response.js';
 import * as eventService from './event.service.js';
 import { createEventRequest } from './event.validation.js';
 
+export const listEvents = async (req: Request, res: Response): Promise<void> => {
+  const search = typeof req.query.search === 'string' ? req.query.search.trim() : '';
+  const events = await eventService.listEvents(search || undefined);
+  apiRespond(res, 200, 'Events retrieved successfully', events);
+};
+
 export const createEvent = async (req: Request, res: Response): Promise<void> => {
   const result = createEventRequest.shape.body.safeParse(req.body);
 

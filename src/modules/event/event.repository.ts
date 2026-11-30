@@ -16,6 +16,18 @@ export interface EventRecord {
   updated_at: Date;
 }
 
+export const findAllEvents = async (search?: string): Promise<EventRecord[]> => {
+  const { rows } = await pool.query<EventRecord>(
+    `SELECT * FROM events
+     WHERE $1::text IS NULL
+        OR title ILIKE '%' || $1 || '%'
+        OR description ILIKE '%' || $1 || '%'
+     ORDER BY created_at DESC, id DESC`,
+    [search ?? null],
+  );
+  return rows;
+};
+
 export const createEvent = async (
   input: CreateEventInput,
   organizerId: number,
