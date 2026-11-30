@@ -5,18 +5,18 @@ import type { CreateBookingInput } from './booking.validation.js';
 export const listBookings = async (userId: number) => {
   const rows = await bookings.findBookingsByAttendee(userId);
 
-  return rows.map((row) => ({
-    id: row.id,
+  return rows.map((b) => ({
+    id: b.id,
     event: {
-      id: row.event_id,
-      title: row.event_title,
-      date: row.event_date,
-      location: row.event_location,
+      id: b.event_id,
+      title: b.title,
+      date: b.date,
+      location: b.location,
     },
-    tickets_booked: row.tickets_booked,
-    total_price: row.total_price,
-    status: row.status,
-    created_at: row.created_at,
+    tickets_booked: b.tickets_booked,
+    total_price: b.total_price,
+    status: b.status,
+    created_at: b.created_at,
   }));
 };
 

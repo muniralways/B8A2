@@ -7,18 +7,14 @@ export const listEvents = (search?: string) => {
 };
 
 export const getEvent = async (id: number) => {
-  const event = await eventRepo.findEventWithOrganizer(id);
+  const event = await eventRepo.findEventById(id);
   if (!event) throw new AppError(404, 'Event not found');
 
-  const { organizer_name, organizer_email, ...rest } = event;
+  const organizer = await eventRepo.findOrganizer(event.organizer_id);
 
   return {
-    ...rest,
-    organizer: {
-      id: event.organizer_id,
-      name: organizer_name,
-      email: organizer_email,
-    },
+    ...event,
+    organizer,
   };
 };
 
