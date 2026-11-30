@@ -1,23 +1,19 @@
-import { email, z } from "zod";
-import { roleSchema } from "../../utils/validations.js";
+import { z } from 'zod';
+import { roleSchema } from '../../utils/validations.js';
 
+export const signupRequest = z.object({
+  name: z.string().trim().min(1, 'Must not be empty'),
+  email: z.string().trim().pipe(z.email()),
+  password: z.string().min(1).refine((value) => Buffer.byteLength(value, 'utf8') <= 72, {
+    message: 'Password must be 72 bytes and more',
+  }),
+  role: roleSchema.default('attendee'),
+});
 
-export const singup = z.object({
-    name: z.string().trim().min(3).max(100),
-    email: z.string().trim().min(3).pipe(z.email()),
-    role: roleSchema,
-    password: z.string().min(8, 'Password must be 7 characters')
-})
+export const loginRequest = z.object({
+  email: z.string().trim().pipe(z.email()),
+  password: z.string().min(1),
+});
 
-
-export const login = z.object({
-    email: z.string().trim().pipe(z.email()),
-    password: z.string().trim().min(8, 'Passoword must be 8 characters')
-})
-
-
-
-export type SignupInput = z.output<typeof singup>;
-export type LoginInput = z.output<typeof login>
-
-
+export type SignupInput = z.output<typeof signupRequest>;
+export type LoginInput = z.output<typeof loginRequest>;
